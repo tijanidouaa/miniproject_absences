@@ -1,0 +1,2538 @@
+diff --cc app/Models/Enseignant.php
+index 22492e8,cae2259..0000000
+--- a/app/Models/Enseignant.php
++++ b/app/Models/Enseignant.php
+@@@ -1,39 -1,13 +1,53 @@@
+  <?php
+++<<<<<<< HEAD
+++=======
++ // ===== Enseignant.php =====
+++>>>>>>> origin/imane/setup-partie1
+  namespace App\Models;
+- 
+  use Illuminate\Database\Eloquent\Model;
+  
+++<<<<<<< HEAD
+ +class Enseignant extends Model
+ +{
+ +    // Nom de la table dans la BDD
+ +    protected $table = 'enseignants';
+ +
+ +    // Colonnes que l'on peut remplir
+ +    protected $fillable = [
+ +        'nom_fr',
+ +        'prenom_fr',
+ +        'nom_ar',
+ +        'prenom_ar',
+ +        'cin',
+ +        'email',
+ +        'telephone',
+ +    ];
+ +
+ +    // Un enseignant peut avoir plusieurs absences marquées
+ +    public function absences()
+ +    {
+ +        return $this->hasMany(Absence::class, 'enseignant_id');
+ +    }
+ +
+ +    // Un enseignant peut avoir plusieurs demandes de permission
+ +    public function demandesPermission()
+ +    {
+ +        return $this->hasMany(DemandePermission::class, 'enseignant_id');
+ +    }
+ +
+ +    // Un enseignant peut coordonner plusieurs filières
+ +    public function filieres()
+ +    {
+ +        return $this->hasMany(Filiere::class, 'coordonnateur_id');
+ +    }
+- }
+++}
+++=======
++ class Enseignant extends Model {
++     protected $table = 'enseignants';
++     protected $fillable = ['nom_fr','prenom_fr','nom_ar','prenom_ar','cin','email','telephone'];
++ 
++     public function filieres() { return $this->hasMany(Filiere::class, 'coordonnateur_id'); }
++     public function compte()   { return $this->hasOne(Utilisateur::class,'personne_id')->where('role','enseignant'); }
++     public function getNomCompletAttribute(): string { return $this->prenom_fr.' '.$this->nom_fr; }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/Etudiant.php
+index 1f64f47,893be1c..0000000
+--- a/app/Models/Etudiant.php
++++ b/app/Models/Etudiant.php
+@@@ -6,46 -7,45 +6,88 @@@ use Illuminate\Database\Eloquent\SoftDe
+  
+  class Etudiant extends Model
+  {
+++<<<<<<< HEAD
+ +    use SoftDeletes; // permet le soft delete (récupération possible)
+++=======
++     use SoftDeletes;
+++>>>>>>> origin/imane/setup-partie1
+  
+      protected $table = 'etudiants';
+  
+      protected $fillable = [
+++<<<<<<< HEAD
+ +        'nom_fr',
+ +        'prenom_fr',
+ +        'nom_ar',
+ +        'prenom_ar',
+ +        'massar',
+ +        'cin',
+ +        'email',
+ +        'niveau_id',
+ +        'cursus',
+ +        'telephone',
+ +        'date_naissance',
+ +        'photo',
+ +    ];
+ +
+ +    // Un étudiant appartient à un niveau
+++=======
++         'nom_fr', 'prenom_fr', 'nom_ar', 'prenom_ar',
++         'massar', 'cin', 'email', 'niveau_id',
++         'cursus', 'telephone', 'date_naissance', 'photo',
++     ];
++ 
++     protected $casts = [
++         'date_naissance' => 'date',
++     ];
++ 
++     // Relations
+++>>>>>>> origin/imane/setup-partie1
+      public function niveau()
+      {
+          return $this->belongsTo(Niveau::class, 'niveau_id');
+      }
+  
+++<<<<<<< HEAD
+ +    // Un étudiant a plusieurs absences
+ +    public function absences()
+ +    {
+ +        return $this->hasMany(Absence::class, 'etudiant_id');
+ +    }
+ +
+ +    // Un étudiant a plusieurs réclamations
+ +    public function reclamations()
+ +    {
+ +        return $this->hasMany(Reclamation::class, 'etudiant_id');
+ +    }
+ +
+ +    // Un étudiant a plusieurs demandes de permission
+ +    public function demandesPermission()
+ +    {
+ +        return $this->hasMany(DemandePermission::class, 'etudiant_id');
+ +    }
+- }
+++}
+++=======
++     public function compte()
++     {
++         return $this->hasOne(Utilisateur::class, 'personne_id')
++                     ->where('role', 'etudiant');
++     }
++ 
++     public function historique()
++     {
++         return $this->hasMany(HistoriqueModification::class, 'etudiant_id');
++     }
++ 
++     // Accessor nom complet
++     public function getNomCompletAttribute(): string
++     {
++         return $this->prenom_fr . ' ' . $this->nom_fr;
++     }
++ 
++     public function getNomCompletArAttribute(): string
++     {
++         return ($this->prenom_ar ?? '') . ' ' . ($this->nom_ar ?? '');
++     }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/Filiere.php
+index 62c524d,72985bd..0000000
+--- a/app/Models/Filiere.php
++++ b/app/Models/Filiere.php
+@@@ -1,29 -1,10 +1,42 @@@
+++<<<<<<< HEAD
+ +<?php
+ +namespace App\Models;
+ +
+ +use Illuminate\Database\Eloquent\Model;
+ +
+ +class Filiere extends Model
+ +{
+ +    protected $table = 'filieres';
+ +
+ +    protected $fillable = [
+ +        'alias',
+ +        'intitule',
+ +        'annee_accreditation',
+ +        'annee_fin_accreditation',
+ +        'coordonnateur_id',
+ +    ];
+ +
+ +    // Une filière appartient à un enseignant coordonnateur
+ +    public function coordonnateur()
+ +    {
+ +        return $this->belongsTo(Enseignant::class, 'coordonnateur_id');
+ +    }
+ +
+ +    // Une filière a plusieurs niveaux
+ +    public function niveaux()
+ +    {
+ +        return $this->hasMany(Niveau::class, 'filiere_id');
+ +    }
+- }
+++}
+++=======
++ <?php namespace App\Models;
++ use Illuminate\Database\Eloquent\Model;
++ 
++ class Filiere extends Model {
++     protected $table = 'filieres';
++     protected $fillable = ['alias','intitule','annee_accreditation','annee_fin_accreditation','coordonnateur_id'];
++ 
++     public function niveaux()       { return $this->hasMany(Niveau::class, 'filiere_id'); }
++     public function coordonnateur() { return $this->belongsTo(Enseignant::class, 'coordonnateur_id'); }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/HistoriqueModification.php
+index 5149930,b9b30fe..0000000
+--- a/app/Models/HistoriqueModification.php
++++ b/app/Models/HistoriqueModification.php
+@@@ -1,30 -1,10 +1,43 @@@
+++<<<<<<< HEAD
+ +<?php
+ +namespace App\Models;
+ +
+ +use Illuminate\Database\Eloquent\Model;
+ +
+ +class HistoriqueModification extends Model
+ +{
+ +    protected $table = 'historique_modifications';
+ +
+ +    protected $fillable = [
+ +        'etudiant_id',
+ +        'utilisateur_id',
+ +        'champ_modifie',
+ +        'ancienne_valeur',
+ +        'nouvelle_valeur',
+ +        'date_modification',
+ +    ];
+ +
+ +    // Appartient à un étudiant
+ +    public function etudiant()
+ +    {
+ +        return $this->belongsTo(Etudiant::class, 'etudiant_id');
+ +    }
+ +
+ +    // Appartient à un utilisateur
+ +    public function utilisateur()
+ +    {
+ +        return $this->belongsTo(Utilisateur::class, 'utilisateur_id');
+ +    }
+- }
+++}
+++=======
++ <?php namespace App\Models;
++ use Illuminate\Database\Eloquent\Model;
++ 
++ class HistoriqueModification extends Model {
++     protected $table = 'historique_modifications';
++     protected $fillable = ['etudiant_id','utilisateur_id','champ_modifie','ancienne_valeur','nouvelle_valeur'];
++ 
++     public function etudiant()    { return $this->belongsTo(Etudiant::class, 'etudiant_id'); }
++     public function utilisateur() { return $this->belongsTo(Utilisateur::class, 'utilisateur_id'); }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/LogAction.php
+index 717e7e4,3c61122..0000000
+--- a/app/Models/LogAction.php
++++ b/app/Models/LogAction.php
+@@@ -1,21 -1,8 +1,32 @@@
+++<<<<<<< HEAD
+ +<?php
+ +namespace App\Models;
+ +
+ +use Illuminate\Database\Eloquent\Model;
+ +
+ +class LogAction extends Model
+ +{
+ +    protected $table = 'logs_actions';
+ +
+ +    protected $fillable = [
+ +        'utilisateur_id',
+ +        'page_visitee',
+ +        'date_heure',
+ +    ];
+ +
+ +    // Appartient à un utilisateur
+ +    public function utilisateur()
+ +    {
+ +        return $this->belongsTo(Utilisateur::class, 'utilisateur_id');
+ +    }
+- }
+++}
+++=======
++ <?php namespace App\Models;
++ use Illuminate\Database\Eloquent\Model;
++ 
++ class LogAction extends Model {
++     protected $table = 'logs_actions';
++     protected $fillable = ['utilisateur_id','page_visitee'];
++     public function utilisateur() { return $this->belongsTo(Utilisateur::class, 'utilisateur_id'); }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/LogConnexion.php
+index dc210f8,f6b6a9c..0000000
+--- a/app/Models/LogConnexion.php
++++ b/app/Models/LogConnexion.php
+@@@ -1,21 -1,8 +1,32 @@@
+++<<<<<<< HEAD
+ +<?php
+ +namespace App\Models;
+ +
+ +use Illuminate\Database\Eloquent\Model;
+ +
+ +class LogConnexion extends Model
+ +{
+ +    protected $table = 'logs_connexion';
+ +
+ +    protected $fillable = [
+ +        'utilisateur_id',
+ +        'adresse_ip',
+ +        'date_heure',
+ +    ];
+ +
+ +    // Appartient à un utilisateur
+ +    public function utilisateur()
+ +    {
+ +        return $this->belongsTo(Utilisateur::class, 'utilisateur_id');
+ +    }
+- }
+++}
+++=======
++ <?php namespace App\Models;
++ use Illuminate\Database\Eloquent\Model;
++ 
++ class LogConnexion extends Model {
++     protected $table = 'logs_connexion';
++     protected $fillable = ['utilisateur_id','adresse_ip'];
++     public function utilisateur() { return $this->belongsTo(Utilisateur::class, 'utilisateur_id'); }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/Niveau.php
+index 4c54412,71837fa..0000000
+--- a/app/Models/Niveau.php
++++ b/app/Models/Niveau.php
+@@@ -1,32 -1,11 +1,46 @@@
+++<<<<<<< HEAD
+ +<?php
+ +namespace App\Models;
+ +
+ +use Illuminate\Database\Eloquent\Model;
+ +
+ +class Niveau extends Model
+ +{
+ +    protected $table = 'niveaux';
+ +
+ +    protected $fillable = [
+ +        'filiere_id',
+ +        'libelle',
+ +    ];
+ +
+ +    // Un niveau appartient à une filière
+ +    public function filiere()
+ +    {
+ +        return $this->belongsTo(Filiere::class, 'filiere_id');
+ +    }
+ +
+ +    // Un niveau a plusieurs étudiants
+ +    public function etudiants()
+ +    {
+ +        return $this->hasMany(Etudiant::class, 'niveau_id');
+ +    }
+ +
+ +    // Un niveau a plusieurs modules
+ +    public function modules()
+ +    {
+ +        return $this->hasMany(Module::class, 'niveau_id');
+ +    }
+- }
+++}
+++=======
++ <?php namespace App\Models;
++ use Illuminate\Database\Eloquent\Model;
++ 
++ class Niveau extends Model {
++     protected $table = 'niveaux';
++     protected $fillable = ['filiere_id','libelle'];
++ 
++     public function filiere()   { return $this->belongsTo(Filiere::class, 'filiere_id'); }
++     public function modules()   { return $this->hasMany(ModulePeda::class, 'niveau_id'); }
++     public function etudiants() { return $this->hasMany(Etudiant::class, 'niveau_id'); }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc app/Models/Utilisateur.php
+index 5a511da,ad07e16..0000000
+--- a/app/Models/Utilisateur.php
++++ b/app/Models/Utilisateur.php
+@@@ -1,42 -1,63 +1,97 @@@
+  <?php
+ -
+  namespace App\Models;
+  
+- use Illuminate\Database\Eloquent\Model;
++ use Illuminate\Foundation\Auth\User as Authenticatable;
++ use Illuminate\Notifications\Notifiable;
+  
+- class Utilisateur extends Model
++ class Utilisateur extends Authenticatable
+  {
+++<<<<<<< HEAD
+ +    protected $table = 'utilisateurs';
+ +
+ +    protected $fillable = [
+ +        'login',
+ +        'password_hash',
+ +        'role',
+ +        'personne_id',
+ +        'enabled',
+ +        'locked',
+ +        'tentatives',
+ +    ];
+ +
+ +    // Cacher le mot de passe dans les réponses
+ +    protected $hidden = [
+ +        'password_hash',
+ +    ];
+ +
+ +    // Un utilisateur a plusieurs notifications
+ +    public function notifications()
+ +    {
+ +        return $this->hasMany(Notification::class, 'utilisateur_id');
+ +    }
+ +
+ +    // Un utilisateur a plusieurs logs de connexion
+++=======
++     use Notifiable;
++ 
++     protected $table = 'utilisateurs';
++ 
++     protected $fillable = [
++         'login', 'password', 'role', 'personne_id', 'enabled', 'locked', 'tentatives',
++     ];
++ 
++     protected $hidden = ['password', 'remember_token'];
++ 
++     protected $casts = [
++         'enabled' => 'boolean',
++         'locked'  => 'boolean',
++     ];
++ 
++     // Auth username field
++     public function getAuthIdentifierName(): string { return 'login'; }
++ 
++     // Relations dynamiques
++     public function etudiant()
++     {
++         return $this->belongsTo(Etudiant::class, 'personne_id');
++     }
++ 
++     public function enseignant()
++     {
++         return $this->belongsTo(Enseignant::class, 'personne_id');
++     }
++ 
+++>>>>>>> origin/imane/setup-partie1
+      public function logsConnexion()
+      {
+          return $this->hasMany(LogConnexion::class, 'utilisateur_id');
+      }
+  
+++<<<<<<< HEAD
+ +    // Un utilisateur a plusieurs logs d'actions
+++=======
+++>>>>>>> origin/imane/setup-partie1
+      public function logsActions()
+      {
+          return $this->hasMany(LogAction::class, 'utilisateur_id');
+      }
+- }
+++<<<<<<< HEAD
+++}
+++=======
++ 
++     // Helpers rôles
++     public function isAdmin(): bool      { return $this->role === 'administrateur'; }
++     public function isEnseignant(): bool { return $this->role === 'enseignant'; }
++     public function isEtudiant(): bool   { return $this->role === 'etudiant'; }
++ 
++     // Nom complet
++     public function getNomCompletAttribute(): string
++     {
++         return match($this->role) {
++             'etudiant'   => optional($this->etudiant)->prenom_fr . ' ' . optional($this->etudiant)->nom_fr,
++             'enseignant' => optional($this->enseignant)->prenom_fr . ' ' . optional($this->enseignant)->nom_fr,
++             default      => $this->login,
++         };
++     }
++ }
+++>>>>>>> origin/imane/setup-partie1
+diff --cc database/migrations/2026_05_23_231940_create_niveaux_table.php
+index f5f8d09,7d9a836..0000000
+--- a/database/migrations/2026_05_23_231940_create_niveaux_table.php
++++ b/database/migrations/2026_05_23_231940_create_niveaux_table.php
+@@@ -7,15 -8,10 +7,24 @@@ return new class extends Migration 
+      public function up(): void {
+          Schema::create('niveaux', function (Blueprint $table) {
+              $table->id();
+++<<<<<<< HEAD:database/migrations/2026_05_23_231939_create_niveaux_table.php
+ +            $table->foreignId('filiere_id')
+ +                  ->constrained('filieres')
+ +                  ->onDelete('cascade');
+++=======
++             $table->foreignId('filiere_id')->constrained('filieres')->cascadeOnDelete();
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231940_create_niveaux_table.php
+              $table->string('libelle', 100);
+              $table->timestamps();
+          });
+      }
+++<<<<<<< HEAD:database/migrations/2026_05_23_231939_create_niveaux_table.php
+ +
+ +    public function down(): void {
+ +        Schema::dropIfExists('niveaux');
+ +    }
+- };
+++};
+++=======
++     public function down(): void { Schema::dropIfExists('niveaux'); }
++ };
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231940_create_niveaux_table.php
+diff --cc database/migrations/2026_05_23_231943_create_elements_table.php
+index a7d6702,61c47a9..0000000
+--- a/database/migrations/2026_05_23_231943_create_elements_table.php
++++ b/database/migrations/2026_05_23_231943_create_elements_table.php
+@@@ -8,12 -9,9 +8,21 @@@ return new class extends Migration 
+          Schema::create('elements', function (Blueprint $table) {
+              $table->id();
+              $table->string('titre', 200);
+++<<<<<<< HEAD:database/migrations/2026_05_23_231941_create_elements_table.php
+ +            $table->unsignedBigInteger('module_id')->nullable();
+ +            $table->timestamps();
+ +        });
+ +    }
+ +
+ +    public function down(): void {
+ +        Schema::dropIfExists('elements');
+ +    }
+- };
+++};
+++=======
++             $table->foreignId('module_id')->constrained('modules')->cascadeOnDelete();
++             $table->timestamps();
++         });
++     }
++     public function down(): void { Schema::dropIfExists('elements'); }
++ };
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231943_create_elements_table.php
+diff --cc database/migrations/2026_05_23_231946_create_historique_modifications_table.php
+index 5bff373,7f28897..0000000
+--- a/database/migrations/2026_05_23_231946_create_historique_modifications_table.php
++++ b/database/migrations/2026_05_23_231946_create_historique_modifications_table.php
+@@@ -3,20 -4,20 +3,37 @@@ use Illuminate\Database\Migrations\Migr
+  use Illuminate\Database\Schema\Blueprint;
+  use Illuminate\Support\Facades\Schema;
+  
+++<<<<<<< HEAD:database/migrations/2026_05_23_231945_create_historique_modifications_table.php
+ +return new class extends Migration {
+ +    public function up(): void {
+ +        Schema::create('historique_modifications', function (Blueprint $table) {
+ +            $table->id();
+ +            $table->foreignId('etudiant_id')
+ +                  ->constrained('etudiants')
+ +                  ->onDelete('cascade');
+ +            $table->foreignId('utilisateur_id')
+ +                  ->constrained('utilisateurs')
+ +                  ->onDelete('cascade');
+ +            $table->string('champ_modifie', 100);
+ +            $table->text('ancienne_valeur');
+ +            $table->text('nouvelle_valeur');
+ +            $table->dateTime('date_modification');
+++=======
++ return new class extends Migration
++ {
++     /**
++      * Run the migrations.
++      */
++     public function up(): void
++     {
++              Schema::create('historique_modifications', function (Blueprint $table) {
++             $table->id();
++             $table->foreignId('etudiant_id')->constrained('etudiants')->cascadeOnDelete();
++             $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
++             $table->string('champ_modifie', 100);
++             $table->text('ancienne_valeur')->nullable();
++             $table->text('nouvelle_valeur')->nullable();
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231946_create_historique_modifications_table.php
+              $table->timestamps();
+          });
+      }
+diff --cc database/migrations/2026_05_23_231949_create_logs_actions_table.php
+index 3021517,5434d98..0000000
+--- a/database/migrations/2026_05_23_231949_create_logs_actions_table.php
++++ b/database/migrations/2026_05_23_231949_create_logs_actions_table.php
+@@@ -3,20 -4,25 +3,33 @@@ use Illuminate\Database\Migrations\Migr
+  use Illuminate\Database\Schema\Blueprint;
+  use Illuminate\Support\Facades\Schema;
+  
+ -return new class extends Migration
+ -{
+ -    /**
+ -     * Run the migrations.
+ -     */
+ -    public function up(): void
+ -    {
+ +return new class extends Migration {
+ +    public function up(): void {
+          Schema::create('logs_actions', function (Blueprint $table) {
+              $table->id();
+++<<<<<<< HEAD:database/migrations/2026_05_23_231946_create_logs_actions_table.php
+ +            $table->foreignId('utilisateur_id')
+ +                  ->constrained('utilisateurs')
+ +                  ->onDelete('cascade');
+ +            $table->string('page_visitee', 255);
+ +            $table->dateTime('date_heure');
+ +            $table->timestamps();
+ +        });
+ +    }
+ +
+ +    public function down(): void {
+++=======
++             $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
++             $table->string('page_visitee', 255)->nullable();
++             $table->timestamps();
++         });
++     }
++     /**
++      * Reverse the migrations.
++      */
++     public function down(): void
++     {
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231949_create_logs_actions_table.php
+          Schema::dropIfExists('logs_actions');
+      }
+ -};
+ +};
+diff --cc database/migrations/2026_05_23_231950_create_logs_connexion_table.php
+index 6b191af,a23fd4a..0000000
+--- a/database/migrations/2026_05_23_231950_create_logs_connexion_table.php
++++ b/database/migrations/2026_05_23_231950_create_logs_connexion_table.php
+@@@ -3,20 -4,25 +3,42 @@@ use Illuminate\Database\Migrations\Migr
+  use Illuminate\Database\Schema\Blueprint;
+  use Illuminate\Support\Facades\Schema;
+  
+++<<<<<<< HEAD:database/migrations/2026_05_23_231946_create_logs_connexion_table.php
+ +return new class extends Migration {
+ +    public function up(): void {
+ +        Schema::create('logs_connexion', function (Blueprint $table) {
+ +            $table->id();
+ +            $table->foreignId('utilisateur_id')
+ +                  ->constrained('utilisateurs')
+ +                  ->onDelete('cascade');
+ +            $table->string('adresse_ip', 45);
+ +            $table->dateTime('date_heure');
+ +            $table->timestamps();
+ +        });
+ +    }
+ +
+ +    public function down(): void {
+++=======
++ return new class extends Migration
++ {
++     /**
++      * Run the migrations.
++      */
++     public function up(): void
++     {
++        Schema::create('logs_connexion', function (Blueprint $table) {
++             $table->id();
++             $table->foreignId('utilisateur_id')->constrained('utilisateurs')->cascadeOnDelete();
++             $table->string('adresse_ip', 45)->nullable();
++             $table->timestamps();
++         });
++     }
++     /**
++      * Reverse the migrations.
++      */
++     public function down(): void
++     {
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231950_create_logs_connexion_table.php
+          Schema::dropIfExists('logs_connexion');
+      }
+ -};
+ +};
+diff --cc database/migrations/2026_05_23_231951_create_configuration_table.php
+index 7e84ce6,ba88c35..0000000
+--- a/database/migrations/2026_05_23_231951_create_configuration_table.php
++++ b/database/migrations/2026_05_23_231951_create_configuration_table.php
+@@@ -3,11 -4,16 +3,15 @@@ use Illuminate\Database\Migrations\Migr
+  use Illuminate\Database\Schema\Blueprint;
+  use Illuminate\Support\Facades\Schema;
+  
+ -return new class extends Migration
+ -{
+ -    /**
+ -     * Run the migrations.
+ -     */
+ -    public function up(): void
+ -    {
+ +return new class extends Migration {
+ +    public function up(): void {
+          Schema::create('configuration', function (Blueprint $table) {
+              $table->id();
+++<<<<<<< HEAD:database/migrations/2026_05_23_232024_create_configuration_table.php
+ +            $table->string('cle', 100);
+++=======
++             $table->string('cle', 100)->unique();
+++>>>>>>> origin/imane/setup-partie1:database/migrations/2026_05_23_231951_create_configuration_table.php
+              $table->string('valeur', 255);
+              $table->timestamps();
+          });
+diff --cc resources/views/auth/login.blade.php
+index 9e9c39c,319da69..0000000
+--- a/resources/views/auth/login.blade.php
++++ b/resources/views/auth/login.blade.php
+@@@ -1,369 -1,386 +1,753 @@@
+  <!DOCTYPE html>
+  <html lang="fr">
+  <head>
+++<<<<<<< HEAD
+ +    <meta charset="UTF-8">
+ +    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ +    <title>Connexion — ENSAH</title>
+ +    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+ +    <style>
+ +        * { margin:0; padding:0; box-sizing:border-box; }
+ +        body {
+ +            min-height: 100vh;
+ +            display: flex;
+ +            font-family: 'Segoe UI', sans-serif;
+ +            background: #f0f4ff;
+ +        }
+ +
+ +        /* ===== PANNEAU GAUCHE ===== */
+ +        .left-panel {
+ +            width: 45%;
+ +            background: linear-gradient(135deg, #4f6ef7 0%, #3b5bdb 40%, #2f4ac7 100%);
+ +            display: flex;
+ +            flex-direction: column;
+ +            align-items: center;
+ +            justify-content: center;
+ +            padding: 50px 40px;
+ +            position: relative;
+ +            overflow: hidden;
+ +        }
+ +        .left-panel::before {
+ +            content: '';
+ +            position: absolute;
+ +            width: 350px; height: 350px;
+ +            border-radius: 50%;
+ +            background: rgba(255,255,255,0.06);
+ +            top: -80px; left: -80px;
+ +        }
+ +        .left-panel::after {
+ +            content: '';
+ +            position: absolute;
+ +            width: 250px; height: 250px;
+ +            border-radius: 50%;
+ +            background: rgba(255,255,255,0.06);
+ +            bottom: -60px; right: -60px;
+ +        }
+ +        .left-panel .circle-deco {
+ +            position: absolute;
+ +            width: 180px; height: 180px;
+ +            border-radius: 50%;
+ +            background: rgba(255,255,255,0.05);
+ +            top: 50%; left: 60%;
+ +            transform: translate(-50%, -50%);
+ +        }
+ +        .logo-box {
+ +            width: 110px; height: 110px;
+ +            background: rgba(255,255,255,0.15);
+ +            backdrop-filter: blur(10px);
+ +            border-radius: 28px;
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: center;
+ +            margin-bottom: 28px;
+ +            border: 1px solid rgba(255,255,255,0.2);
+ +            position: relative;
+ +            z-index: 1;
+ +        }
+ +        .logo-box img {
+ +            width: 65px;
+ +            height: 65px;
+ +            object-fit: contain;
+ +        }
+ +        .logo-box i {
+ +            font-size: 3rem;
+ +            color: white;
+ +        }
+ +        .left-panel h1 {
+ +            color: white;
+ +            font-size: 2.2rem;
+ +            font-weight: 800;
+ +            letter-spacing: 1px;
+ +            margin-bottom: 10px;
+ +            position: relative;
+ +            z-index: 1;
+ +        }
+ +        .left-panel p {
+ +            color: rgba(255,255,255,0.8);
+ +            font-size: 0.95rem;
+ +            text-align: center;
+ +            max-width: 280px;
+ +            line-height: 1.6;
+ +            position: relative;
+ +            z-index: 1;
+ +        }
+ +        .platform-badge {
+ +            margin-top: 35px;
+ +            background: rgba(255,255,255,0.15);
+ +            backdrop-filter: blur(10px);
+ +            border: 1px solid rgba(255,255,255,0.2);
+ +            border-radius: 30px;
+ +            padding: 10px 22px;
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 8px;
+ +            color: white;
+ +            font-size: 0.875rem;
+ +            font-weight: 500;
+ +            position: relative;
+ +            z-index: 1;
+ +        }
+ +        .platform-badge i { font-size: 1rem; }
+ +
+ +        /* ===== PANNEAU DROIT ===== */
+ +        .right-panel {
+ +            flex: 1;
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: center;
+ +            padding: 50px 60px;
+ +            background: white;
+ +        }
+ +        .login-box {
+ +            width: 100%;
+ +            max-width: 420px;
+ +        }
+ +        .login-box h2 {
+ +            font-size: 1.8rem;
+ +            font-weight: 800;
+ +            color: #1a1a2e;
+ +            margin-bottom: 6px;
+ +        }
+ +        .login-box .subtitle {
+ +            color: #94a3b8;
+ +            font-size: 0.9rem;
+ +            margin-bottom: 35px;
+ +        }
+ +
+ +        /* Error box */
+ +        .error-box {
+ +            background: #fff0f0;
+ +            border: 1px solid #fecaca;
+ +            border-radius: 12px;
+ +            padding: 13px 16px;
+ +            color: #991b1b;
+ +            font-size: 0.85rem;
+ +            margin-bottom: 22px;
+ +            display: flex;
+ +            align-items: flex-start;
+ +            gap: 10px;
+ +        }
+ +
+ +        /* Form fields */
+ +        .field-group { margin-bottom: 20px; }
+ +        .field-label {
+ +            font-size: 0.75rem;
+ +            font-weight: 700;
+ +            color: #64748b;
+ +            text-transform: uppercase;
+ +            letter-spacing: 0.8px;
+ +            margin-bottom: 8px;
+ +            display: block;
+ +        }
+ +        .field-input-wrap { position: relative; }
+ +        .field-input-wrap i.left-icon {
+ +            position: absolute;
+ +            left: 16px;
+ +            top: 50%;
+ +            transform: translateY(-50%);
+ +            color: #94a3b8;
+ +            font-size: 1rem;
+ +        }
+ +        .field-input-wrap input {
+ +            width: 100%;
+ +            padding: 14px 16px 14px 44px;
+ +            background: #f8fafc;
+ +            border: 1.5px solid #e2e8f0;
+ +            border-radius: 14px;
+ +            font-size: 0.95rem;
+ +            color: #1a1a2e;
+ +            outline: none;
+ +            transition: all 0.2s;
+ +        }
+ +        .field-input-wrap input::placeholder { color: #b0bec5; }
+ +        .field-input-wrap input:focus {
+ +            border-color: #4f6ef7;
+ +            background: white;
+ +            box-shadow: 0 0 0 4px rgba(79,110,247,0.08);
+ +        }
+ +        .toggle-password {
+ +            position: absolute;
+ +            right: 16px;
+ +            top: 50%;
+ +            transform: translateY(-50%);
+ +            color: #94a3b8;
+ +            cursor: pointer;
+ +            font-size: 1rem;
+ +            background: none;
+ +            border: none;
+ +            padding: 0;
+ +        }
+ +        .toggle-password:hover { color: #4f6ef7; }
+ +
+ +        /* Remember me */
+ +        .remember-row {
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 10px;
+ +            margin-bottom: 25px;
+ +        }
+ +        .remember-row input[type=checkbox] {
+ +            width: 18px; height: 18px;
+ +            border-radius: 5px;
+ +            accent-color: #4f6ef7;
+ +            cursor: pointer;
+ +        }
+ +        .remember-row label {
+ +            font-size: 0.875rem;
+ +            color: #64748b;
+ +            cursor: pointer;
+ +        }
+ +
+ +        /* Submit button */
+ +        .btn-submit {
+ +            width: 100%;
+ +            padding: 15px;
+ +            background: linear-gradient(135deg, #4f6ef7, #3b5bdb);
+ +            color: white;
+ +            border: none;
+ +            border-radius: 14px;
+ +            font-size: 1rem;
+ +            font-weight: 700;
+ +            cursor: pointer;
+ +            transition: all 0.3s;
+ +            letter-spacing: 0.3px;
+ +        }
+ +        .btn-submit:hover {
+ +            background: linear-gradient(135deg, #3b5bdb, #2f4ac7);
+ +            transform: translateY(-2px);
+ +            box-shadow: 0 8px 25px rgba(79,110,247,0.35);
+ +        }
+ +        .btn-submit:active { transform: translateY(0); }
+ +
+ +        /* Footer links */
+ +        .footer-links {
+ +            margin-top: 25px;
+ +            display: flex;
+ +            flex-direction: column;
+ +            align-items: center;
+ +            gap: 8px;
+ +        }
+ +        .footer-links a {
+ +            color: #4f6ef7;
+ +            font-size: 0.875rem;
+ +            text-decoration: none;
+ +            font-weight: 500;
+ +        }
+ +        .footer-links a:hover { text-decoration: underline; }
+ +
+ +        /* Responsive */
+ +        @media (max-width: 768px) {
+ +            .left-panel { display: none; }
+ +            .right-panel { padding: 30px 25px; }
+ +        }
+ +    </style>
+ +</head>
+ +<body>
+ +
+ +<!-- PANNEAU GAUCHE -->
+ +<div class="left-panel">
+ +    <div class="circle-deco"></div>
+ +
+ +    <div class="logo-box">
+ +        <i class="bi bi-mortarboard-fill"></i>
+ +    </div>
+ +
+ +    <h1>ENSAH</h1>
+ +    <p>École Nationale des Sciences Appliquées d'Al Hoceima</p>
+ +
+ +    <div class="platform-badge">
+ +        <i class="bi bi-grid-3x3-gap-fill"></i>
+ +        Plateforme eServices
+ +    </div>
+ +</div>
+ +
+ +<!-- PANNEAU DROIT -->
+ +<div class="right-panel">
+ +    <div class="login-box">
+ +
+ +        <h2>Plateforme eServices</h2>
+ +        <p class="subtitle">Connectez-vous pour accéder à votre espace</p>
+ +
+ +        @if($errors->any())
+ +        <div class="error-box">
+ +            <i class="bi bi-exclamation-triangle-fill" style="margin-top:2px; flex-shrink:0"></i>
+ +            <div>
+ +                @foreach($errors->all() as $error)
+ +                    <div>{{ $error }}</div>
+ +                @endforeach
+ +            </div>
+ +        </div>
+ +        @endif
+ +
+ +        <form method="POST" action="{{ route('login.post') }}">
+ +            @csrf
+ +
+ +            <!-- Identifiant -->
+ +            <div class="field-group">
+ +                <label class="field-label">Identifiant (Massar / Login)</label>
+ +                <div class="field-input-wrap">
+ +                    <i class="bi bi-person left-icon"></i>
+ +                    <input type="text"
+ +                           name="login"
+ +                           value="{{ old('login') }}"
+ +                           placeholder="ex: K138454336"
+ +                           required>
+ +                </div>
+ +            </div>
+ +
+ +            <!-- Mot de passe -->
+ +            <div class="field-group">
+ +                <label class="field-label">Mot de passe</label>
+ +                <div class="field-input-wrap">
+ +                    <i class="bi bi-lock left-icon"></i>
+ +                    <input type="password"
+ +                           name="password"
+ +                           id="passwordInput"
+ +                           placeholder="••••••••••••••••"
+ +                           required>
+ +                    <button type="button" class="toggle-password" onclick="togglePassword()">
+ +                        <i class="bi bi-eye" id="eyeIcon"></i>
+++=======
++ <meta charset="UTF-8">
++ <meta name="viewport" content="width=device-width, initial-scale=1.0">
++ <meta name="csrf-token" content="{{ csrf_token() }}">
++ <title>ENSAH — Connexion</title>
++ <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
++ <style>
++ * { margin:0; padding:0; box-sizing:border-box; font-family:'Nunito',sans-serif; }
++ 
++ body {
++     min-height: 100vh;
++     background: #4a6cf7;
++     display: flex;
++     align-items: center;
++     justify-content: center;
++     padding: 20px;
++ }
++ 
++ .card {
++     background: white;
++     border-radius: 20px;
++     overflow: hidden;
++     display: flex;
++     width: 100%;
++     max-width: 1000px;
++     min-height: 560px;
++     box-shadow: 0 30px 80px rgba(0,0,0,0.25);
++     animation: fadeUp .5s ease both;
++ }
++ @keyframes fadeUp {
++     from { opacity:0; transform:translateY(24px); }
++     to   { opacity:1; transform:none; }
++ }
++ 
++ /* ── LEFT: image/branding ── */
++ .card-left {
++     flex: 1.1;
++     background: linear-gradient(160deg, #3a56d4 0%, #5b8dee 60%, #4a6cf7 100%);
++     position: relative;
++     overflow: hidden;
++     display: flex;
++     align-items: center;
++     justify-content: center;
++     min-height: 400px;
++ }
++ .card-left::before {
++     content:'';
++     position:absolute; inset:0;
++     background:
++         radial-gradient(ellipse at 30% 60%, rgba(255,255,255,.12) 0%, transparent 60%),
++         radial-gradient(ellipse at 80% 20%, rgba(255,255,255,.08) 0%, transparent 50%);
++ }
++ /* Decorative circles */
++ .circle {
++     position:absolute; border-radius:50%;
++     background: rgba(255,255,255,.07);
++ }
++ .c1 { width:320px; height:320px; bottom:-80px; left:-80px; }
++ .c2 { width:180px; height:180px; top:-40px; right:-40px; }
++ .c3 { width:100px; height:100px; top:40%; right:15%; }
++ 
++ .brand {
++     position: relative; z-index:2;
++     text-align: center;
++     padding: 40px;
++ }
++ .brand-logo {
++     width: 120px; height: 120px;
++     background: rgba(255,255,255,.18);
++     border-radius: 28px;
++     display: flex; align-items:center; justify-content:center;
++     margin: 0 auto 24px;
++     backdrop-filter: blur(10px);
++     border: 2px solid rgba(255,255,255,.25);
++     box-shadow: 0 8px 32px rgba(0,0,0,.15);
++ }
++ .brand-logo span { font-size: 54px; line-height:1; }
++ .brand h1 {
++     color: white;
++     font-size: 1.6rem;
++     font-weight: 800;
++     letter-spacing: -.5px;
++     margin-bottom: 8px;
++ }
++ .brand p {
++     color: rgba(255,255,255,.75);
++     font-size: .9rem;
++     line-height: 1.5;
++     max-width: 220px;
++     margin: 0 auto;
++ }
++ .brand-badge {
++     margin-top: 28px;
++     display: inline-flex;
++     align-items: center;
++     gap: 8px;
++     background: rgba(255,255,255,.15);
++     border: 1px solid rgba(255,255,255,.25);
++     border-radius: 50px;
++     padding: 8px 18px;
++     color: white;
++     font-size: .8rem;
++     font-weight: 700;
++     backdrop-filter: blur(8px);
++ }
++ 
++ /* ── RIGHT: form ── */
++ .card-right {
++     flex: 1;
++     padding: 56px 52px;
++     display: flex;
++     flex-direction: column;
++     justify-content: center;
++ }
++ .form-title {
++     font-size: 1.55rem;
++     font-weight: 800;
++     color: #1a2340;
++     margin-bottom: 6px;
++ }
++ .form-subtitle {
++     color: #8a94a6;
++     font-size: .875rem;
++     margin-bottom: 36px;
++ }
++ 
++ /* Alert */
++ .alert-err {
++     background: #fff5f5;
++     border: 1.5px solid #fed7d7;
++     border-radius: 12px;
++     padding: 12px 16px;
++     color: #c53030;
++     font-size: .85rem;
++     margin-bottom: 22px;
++     display: flex;
++     align-items: center;
++     gap: 8px;
++ }
++ .alert-ok {
++     background: #f0fff4;
++     border: 1.5px solid #c6f6d5;
++     border-radius: 12px;
++     padding: 12px 16px;
++     color: #276749;
++     font-size: .85rem;
++     margin-bottom: 22px;
++ }
++ 
++ /* Inputs */
++ .field { margin-bottom: 18px; }
++ .field label {
++     display: block;
++     font-size: .78rem;
++     font-weight: 700;
++     color: #4a5568;
++     letter-spacing: .4px;
++     text-transform: uppercase;
++     margin-bottom: 8px;
++ }
++ .field input {
++     width: 100%;
++     padding: 14px 18px;
++     background: #f0f4ff;
++     border: 1.5px solid transparent;
++     border-radius: 50px;
++     font-family: 'Nunito', sans-serif;
++     font-size: .95rem;
++     color: #1a2340;
++     outline: none;
++     transition: all .25s;
++ }
++ .field input:focus {
++     border-color: #4a6cf7;
++     background: white;
++     box-shadow: 0 0 0 4px rgba(74,108,247,.12);
++ }
++ .field input::placeholder { color: #a0aec0; }
++ 
++ /* Remember me */
++ .remember {
++     display: flex;
++     align-items: center;
++     gap: 8px;
++     margin-bottom: 26px;
++ }
++ .remember input[type=checkbox] {
++     width: 16px; height: 16px;
++     accent-color: #4a6cf7;
++     cursor: pointer;
++ }
++ .remember label {
++     font-size: .875rem;
++     color: #4a5568;
++     cursor: pointer;
++     user-select: none;
++ }
++ 
++ /* Button */
++ .btn-login {
++     width: 100%;
++     padding: 15px;
++     background: #4a6cf7;
++     color: white;
++     border: none;
++     border-radius: 50px;
++     font-family: 'Nunito', sans-serif;
++     font-size: 1rem;
++     font-weight: 800;
++     cursor: pointer;
++     transition: all .25s;
++     box-shadow: 0 6px 20px rgba(74,108,247,.4);
++     letter-spacing: .3px;
++ }
++ .btn-login:hover {
++     background: #3a56d4;
++     transform: translateY(-2px);
++     box-shadow: 0 10px 28px rgba(74,108,247,.5);
++ }
++ .btn-login:active {
++     transform: translateY(0);
++     box-shadow: 0 4px 12px rgba(74,108,247,.3);
++ }
++ .btn-login:disabled {
++     opacity: .7; cursor:not-allowed; transform:none;
++ }
++ 
++ /* Divider + links */
++ .divider {
++     height: 1px;
++     background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
++     margin: 24px 0;
++ }
++ .links {
++     text-align: center;
++ }
++ .links a {
++     color: #4a6cf7;
++     font-size: .875rem;
++     font-weight: 600;
++     text-decoration: none;
++     display: block;
++     margin-bottom: 6px;
++     transition: color .2s;
++ }
++ .links a:hover { color: #3a56d4; text-decoration: underline; }
++ 
++ .copyright {
++     text-align: center;
++     margin-top: 28px;
++     color: #a0aec0;
++     font-size: .75rem;
++ }
++ 
++ /* Eye toggle */
++ .input-wrap { position: relative; }
++ .eye-btn {
++     position: absolute; right: 18px; top: 50%;
++     transform: translateY(-50%);
++     background: none; border: none;
++     color: #a0aec0; cursor: pointer;
++     font-size: 16px; padding: 0; line-height:1;
++ }
++ .eye-btn:hover { color: #4a6cf7; }
++ 
++ /* Responsive */
++ @media(max-width: 680px) {
++     .card { flex-direction: column; }
++     .card-left { min-height: 200px; flex: none; }
++     .card-right { padding: 36px 28px; }
++ }
++ </style>
++ </head>
++ <body>
++ 
++ <div class="card">
++ 
++     <!-- LEFT -->
++     <div class="card-left">
++         <div class="circle c1"></div>
++         <div class="circle c2"></div>
++         <div class="circle c3"></div>
++         <div class="brand">
++             <div class="brand-logo">
++                 <span>🎓</span>
++             </div>
++             <h1>ENSAH</h1>
++             <p>École Nationale des Sciences Appliquées d'Al Hoceima</p>
++             <div class="brand-badge">
++                 <span>🏫</span> Plateforme eServices
++             </div>
++         </div>
++     </div>
++ 
++     <!-- RIGHT -->
++     <div class="card-right">
++         <div class="form-title">Plateforme eServices</div>
++         <div class="form-subtitle">Connectez-vous pour accéder à votre espace</div>
++ 
++         {{-- Erreurs --}}
++         @if($errors->any())
++             <div class="alert-err">
++                 ⚠️ {{ $errors->first() }}
++             </div>
++         @endif
++ 
++         {{-- Succès (ex: déconnexion) --}}
++         @if(session('success'))
++             <div class="alert-ok">✅ {{ session('success') }}</div>
++         @endif
++ 
++         <form method="POST" action="{{ route('login.post') }}" id="loginForm">
++             @csrf
++ 
++             <div class="field">
++                 <label>Identifiant (Massar / Login)</label>
++                 <input
++                     type="text"
++                     name="login"
++                     value="{{ old('login') }}"
++                     placeholder="ex: K138454336"
++                     autocomplete="username"
++                     required
++                     autofocus
++                 >
++             </div>
++ 
++             <div class="field">
++                 <label>Mot de passe</label>
++                 <div class="input-wrap">
++                     <input
++                         type="password"
++                         name="password"
++                         id="passInput"
++                         placeholder="••••••••••••••••"
++                         autocomplete="current-password"
++                         required
++                     >
++                     <button type="button" class="eye-btn" onclick="togglePass()" title="Afficher/Masquer">
++                         👁
+++>>>>>>> origin/imane/setup-partie1
+                      </button>
+                  </div>
+              </div>
+  
+++<<<<<<< HEAD
+ +            <!-- Se rappeler -->
+ +            <div class="remember-row">
+ +                <input type="checkbox" name="remember" id="remember">
+ +                <label for="remember">Se rappeler de moi</label>
+ +            </div>
+ +
+ +            <!-- Bouton -->
+ +            <button type="submit" class="btn-submit">
+ +                Se connecter
+ +            </button>
+ +
+ +        </form>
+ +
+ +        <div class="footer-links">
+++=======
++             <div class="remember">
++                 <input type="checkbox" name="remember" id="remember" value="1">
++                 <label for="remember">Se rappeler de moi</label>
++             </div>
++ 
++             <button type="submit" class="btn-login" id="submitBtn">
++                 Se connecter
++             </button>
++         </form>
++ 
++         <div class="divider"></div>
++ 
++         <div class="links">
+++>>>>>>> origin/imane/setup-partie1
+              <a href="#">Mot de passe oublié ?</a>
+              <a href="#">Questions ?</a>
+          </div>
+  
+++<<<<<<< HEAD
+ +    </div>
+ +</div>
+ +
+ +<script>
+ +function togglePassword() {
+ +    const input = document.getElementById('passwordInput');
+ +    const icon  = document.getElementById('eyeIcon');
+ +    if (input.type === 'password') {
+ +        input.type = 'text';
+ +        icon.classList.replace('bi-eye', 'bi-eye-slash');
+ +    } else {
+ +        input.type = 'password';
+ +        icon.classList.replace('bi-eye-slash', 'bi-eye');
+ +    }
+ +}
+ +</script>
+ +
+ +</body>
+- </html>
+++</html>
+++=======
++         <div class="copyright">
++             Copyright &copy; {{ date('Y') }} — Tous droits réservés
++         </div>
++     </div>
++ 
++ </div>
++ 
++ <script>
++ function togglePass() {
++     const p = document.getElementById('passInput');
++     p.type = p.type === 'password' ? 'text' : 'password';
++ }
++ 
++ // Feedback visuel lors du submit
++ document.getElementById('loginForm').addEventListener('submit', function() {
++     const btn = document.getElementById('submitBtn');
++     btn.textContent = 'Connexion en cours...';
++     btn.disabled = true;
++ });
++ </script>
++ 
++ </body>
++ </html>
+++>>>>>>> origin/imane/setup-partie1
+diff --cc resources/views/layouts/app.blade.php
+index 5d947b4,2b99ece..0000000
+--- a/resources/views/layouts/app.blade.php
++++ b/resources/views/layouts/app.blade.php
+@@@ -1,587 -1,275 +1,861 @@@
+  <!DOCTYPE html>
+  <html lang="fr">
+  <head>
+++<<<<<<< HEAD
+ +    <meta charset="UTF-8">
+ +    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ +    <title>@yield('page_title', 'Dashboard') — ENSAH</title>
+ +    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+ +    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+ +    <style>
+ +        :root {
+ +            --sidebar-bg: #0f172a;
+ +            --sidebar-hover: rgba(255,255,255,0.06);
+ +            --accent: #e94560;
+ +            --accent2: #6366f1;
+ +            --topbar-bg: #ffffff;
+ +            --content-bg: #f1f5f9;
+ +            --card-bg: #ffffff;
+ +            --text-main: #0f172a;
+ +            --text-muted: #94a3b8;
+ +            --border: #e2e8f0;
+ +        }
+ +        * { margin:0; padding:0; box-sizing:border-box; }
+ +        body { background: var(--content-bg); font-family: 'Segoe UI', sans-serif; }
+ +
+ +        /* ===== SIDEBAR ===== */
+ +        .sidebar {
+ +            width: 260px;
+ +            min-height: 100vh;
+ +            background: var(--sidebar-bg);
+ +            position: fixed;
+ +            top: 0; left: 0;
+ +            display: flex;
+ +            flex-direction: column;
+ +            z-index: 1000;
+ +            overflow-y: auto;
+ +        }
+ +        .sidebar-brand {
+ +            padding: 24px 20px 20px;
+ +            border-bottom: 1px solid rgba(255,255,255,0.06);
+ +        }
+ +        .sidebar-brand .brand-icon {
+ +            width: 40px; height: 40px;
+ +            background: linear-gradient(135deg, var(--accent), #c73652);
+ +            border-radius: 10px;
+ +            display: inline-flex;
+ +            align-items: center;
+ +            justify-content: center;
+ +            font-size: 1.2rem;
+ +            color: white;
+ +            margin-bottom: 10px;
+ +        }
+ +        .sidebar-brand h5 {
+ +            color: white;
+ +            font-size: 1rem;
+ +            font-weight: 700;
+ +            margin: 0;
+ +        }
+ +        .sidebar-brand p {
+ +            color: var(--text-muted);
+ +            font-size: 0.72rem;
+ +            margin: 2px 0 0;
+ +        }
+ +        .sidebar-section {
+ +            padding: 20px 20px 6px;
+ +            color: rgba(255,255,255,0.25);
+ +            font-size: 0.65rem;
+ +            text-transform: uppercase;
+ +            letter-spacing: 1.5px;
+ +            font-weight: 600;
+ +        }
+ +        .sidebar-link {
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 12px;
+ +            padding: 10px 20px;
+ +            color: rgba(255,255,255,0.6);
+ +            text-decoration: none;
+ +            font-size: 0.875rem;
+ +            border-left: 3px solid transparent;
+ +            transition: all 0.2s;
+ +            position: relative;
+ +        }
+ +        .sidebar-link i { font-size: 1rem; min-width: 20px; }
+ +        .sidebar-link:hover {
+ +            color: white;
+ +            background: var(--sidebar-hover);
+ +        }
+ +        .sidebar-link.active {
+ +            color: white;
+ +            background: rgba(233,69,96,0.12);
+ +            border-left: 3px solid var(--accent);
+ +        }
+ +        .sidebar-link .badge-count {
+ +            margin-left: auto;
+ +            background: var(--accent);
+ +            color: white;
+ +            font-size: 0.65rem;
+ +            padding: 2px 7px;
+ +            border-radius: 20px;
+ +        }
+ +        .sidebar-bottom {
+ +            margin-top: auto;
+ +            padding: 15px 0;
+ +            border-top: 1px solid rgba(255,255,255,0.06);
+ +        }
+ +
+ +        /* ===== MAIN ===== */
+ +        .main-wrapper {
+ +            margin-left: 260px;
+ +            min-height: 100vh;
+ +            display: flex;
+ +            flex-direction: column;
+ +        }
+ +
+ +        /* ===== TOPBAR ===== */
+ +        .topbar {
+ +            background: var(--topbar-bg);
+ +            padding: 0 30px;
+ +            height: 65px;
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: space-between;
+ +            border-bottom: 1px solid var(--border);
+ +            position: sticky;
+ +            top: 0;
+ +            z-index: 999;
+ +        }
+ +        .topbar-left { display: flex; align-items: center; gap: 15px; }
+ +        .topbar-left h5 {
+ +            font-size: 1rem;
+ +            font-weight: 700;
+ +            color: var(--text-main);
+ +            margin: 0;
+ +        }
+ +        .topbar-right { display: flex; align-items: center; gap: 15px; }
+ +        .topbar-icon-btn {
+ +            width: 38px; height: 38px;
+ +            border-radius: 10px;
+ +            background: var(--content-bg);
+ +            border: 1px solid var(--border);
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: center;
+ +            color: var(--text-muted);
+ +            cursor: pointer;
+ +            font-size: 1rem;
+ +            text-decoration: none;
+ +            position: relative;
+ +            transition: all 0.2s;
+ +        }
+ +        .topbar-icon-btn:hover { background: var(--border); color: var(--text-main); }
+ +        .topbar-icon-btn .notif-dot {
+ +            position: absolute;
+ +            top: 6px; right: 6px;
+ +            width: 8px; height: 8px;
+ +            background: var(--accent);
+ +            border-radius: 50%;
+ +            border: 2px solid white;
+ +        }
+ +        .user-avatar {
+ +            width: 34px; height: 34px;
+ +            border-radius: 8px;
+ +            background: linear-gradient(135deg, var(--accent), #c73652);
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: center;
+ +            color: white;
+ +            font-weight: 700;
+ +            font-size: 0.85rem;
+ +        }
+ +        .user-info-text .name {
+ +            font-size: 0.85rem;
+ +            font-weight: 600;
+ +            color: var(--text-main);
+ +            line-height: 1.2;
+ +        }
+ +        .user-info-text .role {
+ +            font-size: 0.72rem;
+ +            color: var(--text-muted);
+ +        }
+ +
+ +        /* ===== CONTENT ===== */
+ +        .content-wrapper { padding: 28px 30px; flex: 1; }
+ +
+ +        /* ===== STATS CARDS ===== */
+ +        .stat-card {
+ +            background: var(--card-bg);
+ +            border-radius: 14px;
+ +            padding: 22px;
+ +            border: 1px solid var(--border);
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 18px;
+ +            transition: all 0.2s;
+ +        }
+ +        .stat-card:hover {
+ +            transform: translateY(-2px);
+ +            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+ +        }
+ +        .stat-icon {
+ +            width: 52px; height: 52px;
+ +            border-radius: 12px;
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: center;
+ +            font-size: 1.4rem;
+ +            flex-shrink: 0;
+ +        }
+ +        .stat-icon.red    { background: rgba(233,69,96,0.12);  color: var(--accent); }
+ +        .stat-icon.blue   { background: rgba(99,102,241,0.12); color: var(--accent2); }
+ +        .stat-icon.green  { background: rgba(16,185,129,0.12); color: #10b981; }
+ +        .stat-icon.orange { background: rgba(245,158,11,0.12); color: #f59e0b; }
+ +        .stat-number {
+ +            font-size: 1.6rem;
+ +            font-weight: 700;
+ +            color: var(--text-main);
+ +            line-height: 1;
+ +        }
+ +        .stat-label {
+ +            font-size: 0.8rem;
+ +            color: var(--text-muted);
+ +            margin-top: 3px;
+ +        }
+ +
+ +        /* ===== APP CARDS ===== */
+ +        .app-card {
+ +            background: var(--card-bg);
+ +            border-radius: 14px;
+ +            border: 1px solid var(--border);
+ +            overflow: hidden;
+ +        }
+ +        .app-card-header {
+ +            padding: 18px 22px;
+ +            border-bottom: 1px solid var(--border);
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: space-between;
+ +        }
+ +        .app-card-header h6 {
+ +            font-size: 0.95rem;
+ +            font-weight: 700;
+ +            color: var(--text-main);
+ +            margin: 0;
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 8px;
+ +        }
+ +        .app-card-body { padding: 22px; }
+ +
+ +        /* ===== TABLE ===== */
+ +        .app-table { width: 100%; border-collapse: collapse; }
+ +        .app-table thead th {
+ +            padding: 12px 16px;
+ +            font-size: 0.72rem;
+ +            text-transform: uppercase;
+ +            letter-spacing: 0.8px;
+ +            color: var(--text-muted);
+ +            font-weight: 600;
+ +            background: #f8fafc;
+ +            border-bottom: 1px solid var(--border);
+ +        }
+ +        .app-table tbody td {
+ +            padding: 14px 16px;
+ +            font-size: 0.875rem;
+ +            color: var(--text-main);
+ +            border-bottom: 1px solid #f1f5f9;
+ +            vertical-align: middle;
+ +        }
+ +        .app-table tbody tr:hover { background: #f8fafc; }
+ +        .app-table tbody tr:last-child td { border-bottom: none; }
+ +
+ +        /* ===== BADGES ===== */
+ +        .status-badge {
+ +            display: inline-flex;
+ +            align-items: center;
+ +            gap: 5px;
+ +            padding: 4px 10px;
+ +            border-radius: 20px;
+ +            font-size: 0.75rem;
+ +            font-weight: 500;
+ +        }
+ +        .status-badge::before {
+ +            content: '';
+ +            width: 6px; height: 6px;
+ +            border-radius: 50%;
+ +            background: currentColor;
+ +        }
+ +        .status-badge.justified  { background: #d1fae5; color: #065f46; }
+ +        .status-badge.pending    { background: #fee2e2; color: #991b1b; }
+ +        .status-badge.cancelled  { background: #f1f5f9; color: #64748b; }
+ +        .status-badge.waiting    { background: #fef3c7; color: #92400e; }
+ +
+ +        /* ===== BUTTONS ===== */
+ +        .btn-app {
+ +            display: inline-flex;
+ +            align-items: center;
+ +            gap: 7px;
+ +            padding: 8px 18px;
+ +            border-radius: 9px;
+ +            font-size: 0.85rem;
+ +            font-weight: 500;
+ +            border: none;
+ +            cursor: pointer;
+ +            transition: all 0.2s;
+ +            text-decoration: none;
+ +        }
+ +        .btn-app:hover { transform: translateY(-1px); }
+ +        .btn-app.primary { background: var(--accent); color: white; }
+ +        .btn-app.primary:hover { background: #c73652; color: white; }
+ +        .btn-app.secondary { background: var(--content-bg); color: var(--text-main); border: 1px solid var(--border); }
+ +        .btn-app.success { background: #d1fae5; color: #065f46; }
+ +        .btn-app.warning { background: #fef3c7; color: #92400e; }
+ +        .btn-app.danger  { background: #fee2e2; color: #991b1b; }
+ +
+ +        /* ===== FORM ===== */
+ +        .form-group { margin-bottom: 20px; }
+ +        .form-label {
+ +            font-size: 0.85rem;
+ +            font-weight: 600;
+ +            color: #374151;
+ +            margin-bottom: 7px;
+ +            display: block;
+ +        }
+ +        .form-control, .form-select {
+ +            width: 100%;
+ +            padding: 10px 14px;
+ +            border: 1.5px solid var(--border);
+ +            border-radius: 9px;
+ +            font-size: 0.875rem;
+ +            outline: none;
+ +            transition: all 0.2s;
+ +            background: white;
+ +        }
+ +        .form-control:focus, .form-select:focus {
+ +            border-color: var(--accent);
+ +            box-shadow: 0 0 0 3px rgba(233,69,96,0.08);
+ +        }
+ +
+ +        /* ===== ALERTS ===== */
+ +        .app-alert {
+ +            padding: 14px 18px;
+ +            border-radius: 10px;
+ +            font-size: 0.875rem;
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 10px;
+ +            margin-bottom: 20px;
+ +        }
+ +        .app-alert.success { background: #d1fae5; color: #065f46; }
+ +        .app-alert.error   { background: #fee2e2; color: #991b1b; }
+ +
+ +        /* ===== PAGE HEADER ===== */
+ +        .page-header {
+ +            display: flex;
+ +            align-items: center;
+ +            justify-content: space-between;
+ +            margin-bottom: 25px;
+ +        }
+ +        .page-header h4 {
+ +            font-size: 1.3rem;
+ +            font-weight: 700;
+ +            color: var(--text-main);
+ +            margin: 0;
+ +        }
+ +        .page-header p {
+ +            font-size: 0.83rem;
+ +            color: var(--text-muted);
+ +            margin: 3px 0 0;
+ +        }
+ +
+ +        /* ===== STUDENT CARD ===== */
+ +        .student-card {
+ +            background: white;
+ +            border: 2px solid var(--border);
+ +            border-radius: 12px;
+ +            padding: 15px;
+ +            text-align: center;
+ +            cursor: pointer;
+ +            transition: all 0.2s;
+ +        }
+ +        .student-card:hover { border-color: #cbd5e1; }
+ +        .student-card.absent {
+ +            border-color: var(--accent);
+ +            background: rgba(233,69,96,0.04);
+ +        }
+ +        .student-card img {
+ +            width: 64px; height: 64px;
+ +            border-radius: 50%;
+ +            object-fit: cover;
+ +            margin-bottom: 8px;
+ +        }
+ +        .student-card .name {
+ +            font-size: 0.8rem;
+ +            font-weight: 600;
+ +            color: var(--text-main);
+ +        }
+ +        .student-card .absent-mark {
+ +            display: none;
+ +            font-size: 0.72rem;
+ +            color: var(--accent);
+ +            font-weight: 600;
+ +        }
+ +        .student-card.absent .absent-mark { display: block; }
+ +
+ +        /* ===== DROPDOWN ===== */
+ +        .dropdown-menu {
+ +            border-radius: 12px;
+ +            border: 1px solid var(--border);
+ +            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+ +            padding: 6px;
+ +        }
+ +        .dropdown-item {
+ +            border-radius: 8px;
+ +            font-size: 0.875rem;
+ +            padding: 9px 14px;
+ +            display: flex;
+ +            align-items: center;
+ +            gap: 8px;
+ +        }
+ +        .dropdown-item:hover { background: #f8fafc; }
+ +    </style>
+ +</head>
+ +<body>
+ +
+ +<!-- ===== SIDEBAR ===== -->
+ +<div class="sidebar">
+ +    <div class="sidebar-brand">
+ +        <div class="brand-icon"><i class="bi bi-mortarboard-fill"></i></div>
+ +        <h5>ENSAH Absences</h5>
+ +        <p>Système de gestion des absences</p>
+ +    </div>
+ +
+ +    @if(session('role') === 'administrateur')
+ +        <div class="sidebar-section">Administration</div>
+ +        <a href="{{ route('admin.absences') }}"
+ +           class="sidebar-link {{ request()->routeIs('admin.absences*') ? 'active' : '' }}">
+ +            <i class="bi bi-table"></i> Toutes les absences
+ +        </a>
+ +        <a href="{{ route('admin.justifications') }}"
+ +           class="sidebar-link {{ request()->routeIs('admin.justifications*') ? 'active' : '' }}">
+ +            <i class="bi bi-file-earmark-check"></i> Justifications
+ +        </a>
+ +        <a href="{{ route('admin.reclamations') }}"
+ +           class="sidebar-link {{ request()->routeIs('admin.reclamations*') ? 'active' : '' }}">
+ +            <i class="bi bi-chat-left-dots"></i> Réclamations
+ +        </a>
+ +        <a href="{{ route('admin.saisie.manuelle') }}"
+ +           class="sidebar-link {{ request()->routeIs('admin.saisie*') ? 'active' : '' }}">
+ +            <i class="bi bi-keyboard"></i> Saisie manuelle
+ +        </a>
+ +
+ +    @elseif(session('role') === 'enseignant')
+ +        <div class="sidebar-section">Enseignant</div>
+ +        <a href="{{ route('enseignant.saisie') }}"
+ +           class="sidebar-link {{ request()->routeIs('enseignant.saisie*') ? 'active' : '' }}">
+ +            <i class="bi bi-pencil-square"></i> Saisir des absences
+ +        </a>
+ +        <a href="{{ route('enseignant.fiche') }}"
+ +           class="sidebar-link {{ request()->routeIs('enseignant.fiche*') ? 'active' : '' }}">
+ +            <i class="bi bi-person-lines-fill"></i> Fiche étudiant
+ +        </a>
+ +        <a href="{{ route('enseignant.annulation') }}"
+ +           class="sidebar-link {{ request()->routeIs('enseignant.annulation*') ? 'active' : '' }}">
+ +            <i class="bi bi-x-circle"></i> Annuler une absence
+ +        </a>
+ +        <a href="{{ route('enseignant.demandes') }}"
+ +           class="sidebar-link {{ request()->routeIs('enseignant.demandes*') ? 'active' : '' }}">
+ +            <i class="bi bi-envelope"></i> Demandes de permission
+ +        </a>
+ +
+ +    @elseif(session('role') === 'etudiant')
+ +        <div class="sidebar-section">Étudiant</div>
+ +        <a href="{{ route('etudiant.fiche') }}"
+ +           class="sidebar-link {{ request()->routeIs('etudiant.fiche*') ? 'active' : '' }}">
+ +            <i class="bi bi-calendar3"></i> Mes absences
+ +        </a>
+ +        <a href="{{ route('etudiant.justification') }}"
+ +           class="sidebar-link {{ request()->routeIs('etudiant.justification*') ? 'active' : '' }}">
+ +            <i class="bi bi-file-earmark-check"></i> Justifications
+ +        </a>
+ +        <a href="{{ route('etudiant.reclamation') }}"
+ +           class="sidebar-link {{ request()->routeIs('etudiant.reclamation*') ? 'active' : '' }}">
+ +            <i class="bi bi-chat-left-text"></i> Réclamations
+ +        </a>
+ +        <a href="{{ route('etudiant.demande') }}"
+ +           class="sidebar-link {{ request()->routeIs('etudiant.demande*') ? 'active' : '' }}">
+ +            <i class="bi bi-send"></i> Demande de permission
+ +        </a>
+ +        <a href="{{ route('etudiant.profil') }}"
+ +           class="sidebar-link {{ request()->routeIs('etudiant.profil*') ? 'active' : '' }}">
+ +            <i class="bi bi-person-circle"></i> Mon profil
+ +        </a>
+ +    @endif
+ +
+ +    <div class="sidebar-bottom">
+ +        <form method="POST" action="{{ route('logout') }}">
+ +            @csrf
+ +            <button type="submit" class="sidebar-link"
+ +                    style="width:100%; background:none; border:none; text-align:left; cursor:pointer;">
+ +                <i class="bi bi-box-arrow-left"></i> Déconnexion
+ +            </button>
+ +        </form>
+ +    </div>
+ +</div>
+ +
+ +<!-- ===== MAIN ===== -->
+ +<div class="main-wrapper">
+ +
+ +    <!-- TOPBAR -->
+ +    <div class="topbar">
+ +        <div class="topbar-left">
+ +            <h5>@yield('page_title', 'Tableau de bord')</h5>
+ +        </div>
+ +        <div class="topbar-right">
+ +
+ +            <!-- Notifications -->
+ +            <a href="#" class="topbar-icon-btn">
+ +                <i class="bi bi-bell"></i>
+ +                <span class="notif-dot"></span>
+ +            </a>
+ +
+ +            <!-- User dropdown -->
+ +            <div class="dropdown">
+ +                <div class="d-flex align-items-center gap-2 px-3 py-2"
+ +                     style="border:1px solid var(--border); border-radius:10px; cursor:pointer;"
+ +                     data-bs-toggle="dropdown" aria-expanded="false">
+ +                    <div class="user-avatar">
+ +                        {{ strtoupper(substr(session('role', 'U'), 0, 1)) }}
+ +                    </div>
+ +                    <div class="user-info-text">
+ +                        <div class="name">{{ ucfirst(session('role', 'Utilisateur')) }}</div>
+ +                        <div class="role">Connecté</div>
+ +                    </div>
+ +                    <i class="bi bi-chevron-down ms-1" style="font-size:0.75rem; color:var(--text-muted)"></i>
+ +                </div>
+ +
+ +                <ul class="dropdown-menu dropdown-menu-end mt-2">
+ +                    <li>
+ +                        <div style="padding:12px 16px; border-bottom:1px solid var(--border); margin-bottom:4px">
+ +                            <div style="font-weight:600; font-size:0.875rem; color:var(--text-main)">
+ +                                {{ ucfirst(session('role', 'Utilisateur')) }}
+ +                            </div>
+ +                            <div style="font-size:0.75rem; color:var(--text-muted)">Session active</div>
+ +                        </div>
+ +                    </li>
+ +                    <li>
+ +                        <form method="POST" action="{{ route('logout') }}">
+ +                            @csrf
+ +                            <button type="submit" class="dropdown-item" style="color:#991b1b;">
+ +                                <i class="bi bi-box-arrow-left"></i> Déconnexion
+ +                            </button>
+ +                        </form>
+ +                    </li>
+ +                </ul>
+ +            </div>
+ +
+ +        </div>
+ +    </div>
+ +
+ +    <!-- CONTENT -->
+ +    <div class="content-wrapper">
+ +
+ +        @if(session('success'))
+ +        <div class="app-alert success">
+ +            <i class="bi bi-check-circle-fill"></i>
+ +            {{ session('success') }}
+ +        </div>
+ +        @endif
+ +
+ +        @if($errors->any())
+ +        <div class="app-alert error">
+ +            <i class="bi bi-exclamation-triangle-fill"></i>
+ +            <div>
+ +                @foreach($errors->all() as $error)
+ +                    <div>{{ $error }}</div>
+ +                @endforeach
+ +            </div>
+ +        </div>
+ +        @endif
+ +
+ +        @yield('contenu')
+++=======
++ <meta charset="UTF-8">
++ <meta name="viewport" content="width=device-width, initial-scale=1.0">
++ <meta name="csrf-token" content="{{ csrf_token() }}">
++ <title>ENSAH — @yield('title', 'Gestion des Absences')</title>
++ <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
++ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
++ <style>
++ :root {
++     --navy: #0f1e3d; --blue: #1a3a6b; --accent: #2d7dd2;
++     --gold: #f0a500;  --light: #f4f7fb; --sidebar-w: 260px;
++     --radius: 14px;
++ }
++ * { font-family: 'Sora', sans-serif; box-sizing: border-box; }
++ body { background: var(--light); margin: 0; }
++ 
++ /* ─── Sidebar ─── */
++ .sidebar {
++     position: fixed; top: 0; left: 0; bottom: 0;
++     width: var(--sidebar-w);
++     background: var(--navy);
++     display: flex; flex-direction: column;
++     z-index: 200; transition: transform .3s;
++     overflow-y: auto;
++ }
++ .sidebar-logo {
++     padding: 22px 18px;
++     border-bottom: 1px solid rgba(255,255,255,.08);
++     display: flex; align-items: center; gap: 12px;
++ }
++ .logo-icon {
++     width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
++     background: linear-gradient(135deg, var(--accent), var(--blue));
++     display: flex; align-items: center; justify-content: center; font-size: 20px;
++ }
++ .logo-text { color: white; font-weight: 700; font-size: .95rem; line-height: 1.3; }
++ .logo-text small { color: rgba(255,255,255,.4); font-size: .68rem; display: block; }
++ .nav-section {
++     padding: 16px 16px 6px;
++     color: rgba(255,255,255,.3);
++     font-size: .65rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
++ }
++ .nav-link-item {
++     display: flex; align-items: center; gap: 10px;
++     padding: 10px 14px; margin: 2px 8px; border-radius: 10px;
++     color: rgba(255,255,255,.6);
++     text-decoration: none; font-size: .855rem; font-weight: 500;
++     transition: all .2s;
++ }
++ .nav-link-item:hover { background: rgba(45,125,210,.2); color: white; }
++ .nav-link-item.active { background: var(--accent); color: white; }
++ .nav-icon { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
++ .sidebar-footer {
++     margin-top: auto; padding: 14px;
++     border-top: 1px solid rgba(255,255,255,.08);
++ }
++ .user-card {
++     background: rgba(255,255,255,.06); border-radius: 11px;
++     padding: 11px; display: flex; align-items: center; gap: 10px;
++ }
++ .user-avatar {
++     width: 34px; height: 34px; border-radius: 50%;
++     background: var(--accent); color: white;
++     display: flex; align-items: center; justify-content: center;
++     font-weight: 700; font-size: 13px; flex-shrink: 0;
++ }
++ .user-name  { color: white; font-size: .82rem; font-weight: 600; }
++ .user-role  { color: rgba(255,255,255,.4); font-size: .68rem; text-transform: capitalize; }
++ 
++ /* ─── Main ─── */
++ .main-wrap { margin-left: var(--sidebar-w); min-height: 100vh; }
++ .topbar {
++     background: white; padding: 14px 28px;
++     border-bottom: 1px solid #e9edf3;
++     display: flex; align-items: center; justify-content: space-between;
++     position: sticky; top: 0; z-index: 100;
++ }
++ .topbar-title { font-weight: 700; color: var(--navy); font-size: 1.05rem; }
++ .main-content { padding: 28px; }
++ 
++ /* ─── Cards ─── */
++ .card-stat {
++     background: white; border-radius: var(--radius);
++     padding: 22px; border: 1px solid #eaecf2;
++     box-shadow: 0 2px 8px rgba(0,0,0,.05);
++     transition: transform .2s, box-shadow .2s;
++ }
++ .card-stat:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.09); }
++ .stat-icon {
++     width: 46px; height: 46px; border-radius: 12px;
++     display: flex; align-items: center; justify-content: center;
++     font-size: 20px; margin-bottom: 14px;
++ }
++ .stat-val  { font-size: 1.9rem; font-weight: 700; color: var(--navy); line-height: 1; }
++ .stat-lbl  { color: #6b7a99; font-size: .82rem; margin-top: 4px; }
++ 
++ /* ─── Table card ─── */
++ .table-card {
++     background: white; border-radius: var(--radius);
++     border: 1px solid #eaecf2; overflow: hidden;
++     box-shadow: 0 2px 8px rgba(0,0,0,.04);
++ }
++ .table-card-header {
++     padding: 18px 22px; border-bottom: 1px solid #eef1f6;
++     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
++ }
++ .table-card-header h2 { font-size: .95rem; font-weight: 700; color: var(--navy); margin: 0; }
++ .table > thead > tr > th {
++     background: #f8fafc; color: #6b7a99;
++     font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
++     padding: 11px 16px; border-bottom: 1px solid #eef1f6;
++ }
++ .table > tbody > tr > td { padding: 13px 16px; vertical-align: middle; font-size: .875rem; }
++ .table > tbody > tr:hover { background: #fafbfd; }
++ 
++ /* ─── Form card ─── */
++ .form-card {
++     background: white; border-radius: var(--radius);
++     padding: 24px; border: 1px solid #eaecf2;
++     box-shadow: 0 2px 8px rgba(0,0,0,.04);
++ }
++ .form-label { font-weight: 600; font-size: .82rem; color: var(--navy); margin-bottom: 6px; }
++ .form-control, .form-select {
++     border-radius: 10px; border: 1.5px solid #e2e8f0;
++     padding: 9px 13px; font-family: 'Sora', sans-serif; font-size: .875rem;
++     transition: all .2s;
++ }
++ .form-control:focus, .form-select:focus {
++     border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,125,210,.15);
++ }
++ 
++ /* ─── Buttons ─── */
++ .btn-primary-app {
++     background: var(--accent); color: white; border: none;
++     padding: 9px 18px; border-radius: 10px; font-family: 'Sora', sans-serif;
++     font-weight: 600; font-size: .855rem; cursor: pointer; text-decoration: none;
++     display: inline-flex; align-items: center; gap: 7px; transition: all .2s;
++ }
++ .btn-primary-app:hover { background: #1a5fa8; color: white; transform: translateY(-1px); }
++ .btn-sm-edit   { background: #e0f2fe; color: #0369a1; border: none; padding: 6px 12px; border-radius: 8px; font-size: .78rem; font-weight: 600; cursor: pointer; transition: .2s; }
++ .btn-sm-edit:hover { background: #bae6fd; }
++ .btn-sm-danger { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 8px; font-size: .78rem; font-weight: 600; cursor: pointer; transition: .2s; }
++ .btn-sm-danger:hover { background: #fecaca; }
++ .btn-sm-green  { background: #d1fae5; color: #065f46; border: none; padding: 6px 12px; border-radius: 8px; font-size: .78rem; font-weight: 600; cursor: pointer; transition: .2s; }
++ 
++ /* ─── Badges ─── */
++ .badge-role { padding: 4px 10px; border-radius: 20px; font-size: .71rem; font-weight: 700; }
++ .badge-admin       { background: #fef3c7; color: #92400e; }
++ .badge-enseignant  { background: #dbeafe; color: #1e40af; }
++ .badge-etudiant    { background: #d1fae5; color: #065f46; }
++ .badge-active   { background: #d1fae5; color: #065f46; padding: 3px 9px; border-radius: 20px; font-size: .71rem; font-weight: 700; }
++ .badge-inactive { background: #fee2e2; color: #b91c1c; padding: 3px 9px; border-radius: 20px; font-size: .71rem; font-weight: 700; }
++ 
++ /* ─── Alert ─── */
++ .alert { border-radius: 11px; font-size: .875rem; }
++ 
++ /* ─── Modal ─── */
++ .modal-content { border-radius: 16px; border: none; }
++ .modal-header  { border-bottom: 1px solid #eef1f6; }
++ .modal-footer  { border-top: 1px solid #eef1f6; }
++ 
++ /* Mobile */
++ @media(max-width: 768px) {
++     .sidebar { transform: translateX(-100%); }
++     .sidebar.show { transform: translateX(0); }
++     .main-wrap { margin-left: 0; }
++ }
++ </style>
++ @stack('styles')
++ </head>
++ <body>
++ 
++ <!-- ─── SIDEBAR ─── -->
++ <div class="sidebar" id="sidebar">
++     <div class="sidebar-logo">
++         <div class="logo-icon">🎓</div>
++         <div class="logo-text">ENSAH <small>Gestion des Absences</small></div>
++     </div>
++ 
++     @auth
++     @if(auth()->user()->isAdmin())
++         <div class="nav-section">Principal</div>
++         <a href="{{ route('admin.dashboard') }}" class="nav-link-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
++             <span class="nav-icon">📊</span> Tableau de bord
++         </a>
++ 
++         <div class="nav-section">Modules</div>
++         <a href="{{ route('admin.etudiants.index') }}" class="nav-link-item {{ request()->routeIs('admin.etudiants.*') ? 'active' : '' }}">
++             <span class="nav-icon">👥</span> Étudiants
++         </a>
++         <a href="{{ route('admin.comptes.index') }}" class="nav-link-item {{ request()->routeIs('admin.comptes.*') ? 'active' : '' }}">
++             <span class="nav-icon">🔐</span> Comptes
++         </a>
++         <a href="{{ route('admin.structure.filieres') }}" class="nav-link-item {{ request()->routeIs('admin.structure.*') ? 'active' : '' }}">
++             <span class="nav-icon">🏫</span> Structure Pédagogique
++         </a>
++ 
++         <div class="nav-section">Logs</div>
++         <a href="{{ route('admin.logs.connexion') }}" class="nav-link-item {{ request()->routeIs('admin.logs.*') ? 'active' : '' }}">
++             <span class="nav-icon">📋</span> Logs Connexion
++         </a>
++     @elseif(auth()->user()->isEnseignant())
++         <a href="{{ route('enseignant.dashboard') }}" class="nav-link-item active">
++             <span class="nav-icon">📊</span> Mon espace
++         </a>
++     @else
++         <a href="{{ route('etudiant.dashboard') }}" class="nav-link-item active">
++             <span class="nav-icon">📊</span> Mon espace
++         </a>
++     @endif
++ 
++     <div class="sidebar-footer">
++         <div class="user-card">
++             <div class="user-avatar">{{ strtoupper(substr(auth()->user()->login, 0, 2)) }}</div>
++             <div>
++                 <div class="user-name">{{ auth()->user()->login }}</div>
++                 <div class="user-role">{{ auth()->user()->role }}</div>
++             </div>
++         </div>
++         <form action="{{ route('logout') }}" method="POST" style="margin-top:10px">
++             @csrf
++             <button type="submit" style="width:100%;background:rgba(255,255,255,.06);border:none;
++                 color:rgba(255,255,255,.5);padding:9px;border-radius:9px;font-size:.82rem;cursor:pointer;
++                 transition:.2s" onmouseover="this.style.background='rgba(229,62,62,.15)';this.style.color='#fc8181'"
++                 onmouseout="this.style.background='rgba(255,255,255,.06)';this.style.color='rgba(255,255,255,.5)'">
++                 🚪 Se déconnecter
++             </button>
++         </form>
++     </div>
++     @endauth
++ </div>
++ 
++ <!-- ─── MAIN ─── -->
++ <div class="main-wrap">
++     <div class="topbar">
++         <div style="display:flex;align-items:center;gap:12px">
++             <button onclick="document.getElementById('sidebar').classList.toggle('show')"
++                 class="d-md-none btn btn-sm btn-light">☰</button>
++             <span class="topbar-title">@yield('title', 'Tableau de bord')</span>
++         </div>
++         <small style="color:#9aa4b8">{{ now()->format('d/m/Y') }}</small>
++     </div>
++ 
++     <div class="main-content">
++ 
++         {{-- Flash messages --}}
++         @if(session('success'))
++             <div class="alert alert-success alert-dismissible fade show mb-4">
++                 {!! session('success') !!}
++                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
++             </div>
++         @endif
++         @if($errors->any())
++             <div class="alert alert-danger alert-dismissible fade show mb-4">
++                 <ul class="mb-0">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
++                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
++             </div>
++         @endif
++ 
++         @yield('content')
+++>>>>>>> origin/imane/setup-partie1
+      </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+++<<<<<<< HEAD
+++</body>
+++</html>
+++=======
++ <script>
++ // Auto-dismiss alerts
++ setTimeout(() => document.querySelectorAll('.alert-dismissible').forEach(a => {
++     try { bootstrap.Alert.getOrCreateInstance(a).close(); } catch(e) {}
++ }), 5000);
++ </script>
++ @stack('scripts')
+  </body>
+- </html>
++ </html>
+++>>>>>>> origin/imane/setup-partie1
+diff --cc routes/web.php
+index f92f83e,0cb8896..0000000
+--- a/routes/web.php
++++ b/routes/web.php
+@@@ -1,91 -1,94 +1,183 @@@
+  <?php
+  
++ use App\Http\Controllers\AdminController;
++ use App\Http\Controllers\AuthController;
++ use App\Http\Controllers\CompteController;
++ use App\Http\Controllers\EtudiantController;
++ use App\Http\Controllers\StructureController;
+  use Illuminate\Support\Facades\Route;
+  
+++<<<<<<< HEAD
+ +// Controllers Auth
+ +use App\Http\Controllers\Auth\LoginController;
+ +
+ +// Controllers Enseignant
+ +use App\Http\Controllers\Enseignant\SaisieAbsenceController;
+ +use App\Http\Controllers\Enseignant\AnnulationAbsenceController;
+ +use App\Http\Controllers\Enseignant\FicheEtudiantController;
+ +use App\Http\Controllers\Enseignant\DemandePermissionController as EnseignantDemandeController;
+ +
+ +// Controllers Etudiant
+ +use App\Http\Controllers\Etudiant\FicheAbsenceController;
+ +use App\Http\Controllers\Etudiant\JustificationController;
+ +use App\Http\Controllers\Etudiant\ReclamationController;
+ +use App\Http\Controllers\Etudiant\DemandePermissionController as EtudiantDemandeController;
+ +use App\Http\Controllers\Etudiant\ProfilController;
+ +
+ +// Controllers Admin
+ +use App\Http\Controllers\Admin\AbsenceController;
+ +use App\Http\Controllers\Admin\JustificationController as AdminJustificationController;
+ +use App\Http\Controllers\Admin\ReclamationController as AdminReclamationController;
+ +use App\Http\Controllers\Admin\SaisieManuelleController;
+ +
+ +// ============================================================
+ +// AUTHENTIFICATION
+ +// ============================================================
+ +Route::get('/', [LoginController::class, 'index'])->name('login');
+ +Route::post('/login', [LoginController::class, 'login'])->name('login.post');
+ +Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+ +
+ +// ============================================================
+ +// ENSEIGNANT
+ +// ============================================================
+ +Route::prefix('enseignant')->name('enseignant.')->group(function () {
+ +   
+ +    Route::post('/saisie/valider', [SaisieAbsenceController::class, 'valider'])->name('saisie.valider');
+ +    Route::get('/saisie', [SaisieAbsenceController::class, 'index'])->name('saisie');
+ +    Route::post('/saisie/etudiants', [SaisieAbsenceController::class, 'getEtudiants'])->name('saisie.etudiants');
+ +    Route::get('/saisie/etudiants', [SaisieAbsenceController::class, 'index'])->name('saisie.etudiants.get');
+ +    Route::get('/annulation', [AnnulationAbsenceController::class, 'index'])->name('annulation');
+ +    Route::post('/annulation/{id}', [AnnulationAbsenceController::class, 'annuler'])->name('annulation.annuler');
+ +
+ +    Route::get('/fiche-etudiant', [FicheEtudiantController::class, 'index'])->name('fiche');
+ +    Route::post('/fiche-etudiant/chercher', [FicheEtudiantController::class, 'chercher'])->name('fiche.chercher');
+ +
+ +    Route::get('/demandes', [EnseignantDemandeController::class, 'index'])->name('demandes');
+ +    Route::post('/demandes/{id}/repondre', [EnseignantDemandeController::class, 'repondre'])->name('demandes.repondre');
+++=======
++ // ──────────────────────────────────────────────
++ // Auth
++ // ──────────────────────────────────────────────
++ Route::get('/',       fn() => redirect()->route('login'));
++ Route::get('/login',  [AuthController::class, 'showLogin'])->name('login');
++ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
++ Route::post('/logout',[AuthController::class, 'logout'])->name('logout');
++ 
++ // ──────────────────────────────────────────────
++ // Zone Admin
++ // ──────────────────────────────────────────────
++ Route::middleware(['auth', 'role:administrateur', 'log.action'])
++     ->prefix('admin')
++     ->name('admin.')
++     ->group(function () {
++ 
++     // Dashboard
++     Route::get('/dashboard',       [AdminController::class, 'dashboard'])->name('dashboard');
++     Route::get('/logs-connexion',  [AdminController::class, 'logsConnexion'])->name('logs.connexion');
++ 
++     // ── Module 1 : Étudiants ──
++     Route::get('/etudiants',               [EtudiantController::class, 'index'])->name('etudiants.index');
++     Route::get('/etudiants/create',        [EtudiantController::class, 'create'])->name('etudiants.create');
++     Route::post('/etudiants',              [EtudiantController::class, 'store'])->name('etudiants.store');
++     Route::get('/etudiants/{etudiant}/edit',     [EtudiantController::class, 'edit'])->name('etudiants.edit');
++     Route::put('/etudiants/{etudiant}',          [EtudiantController::class, 'update'])->name('etudiants.update');
++     Route::delete('/etudiants/{etudiant}',       [EtudiantController::class, 'destroy'])->name('etudiants.destroy');
++     Route::get('/etudiants/trashed',             [EtudiantController::class, 'trashed'])->name('etudiants.trashed');
++     Route::post('/etudiants/{id}/restore',       [EtudiantController::class, 'restore'])->name('etudiants.restore');
++     Route::get('/etudiants/{etudiant}/historique',[EtudiantController::class, 'historique'])->name('etudiants.historique');
++     Route::get('/etudiants/export-csv',          [EtudiantController::class, 'exportCsv'])->name('etudiants.csv');
++ 
++     // ── Module 4 : Comptes ──
++     Route::get('/comptes',                       [CompteController::class, 'index'])->name('comptes.index');
++     Route::post('/comptes',                      [CompteController::class, 'store'])->name('comptes.store');
++     Route::post('/comptes/{compte}/toggle-enabled',[CompteController::class,'toggleEnabled'])->name('comptes.toggle');
++     Route::post('/comptes/{compte}/toggle-locked', [CompteController::class,'toggleLocked'])->name('comptes.lock');
++     Route::post('/comptes/{compte}/reset-password',[CompteController::class,'resetPassword'])->name('comptes.reset');
++     Route::post('/comptes/{compte}/change-role',   [CompteController::class,'changeRole'])->name('comptes.role');
++     Route::get('/comptes/{compte}/logs',           [CompteController::class,'logs'])->name('comptes.logs');
++     Route::delete('/comptes/{compte}',             [CompteController::class,'destroy'])->name('comptes.destroy');
++     Route::get('/comptes/search-person',           [CompteController::class,'searchPerson'])->name('comptes.search');
++ 
++     // ── Module 3 : Structure Pédagogique ──
++     Route::get('/structure/filieres',            [StructureController::class, 'filieres'])->name('structure.filieres');
++     Route::post('/structure/filieres',           [StructureController::class, 'storeFiliere'])->name('structure.filieres.store');
++     Route::put('/structure/filieres/{filiere}',  [StructureController::class, 'updateFiliere'])->name('structure.filieres.update');
++     Route::delete('/structure/filieres/{filiere}',[StructureController::class,'destroyFiliere'])->name('structure.filieres.destroy');
++ 
++     Route::get('/structure/niveaux',             [StructureController::class, 'niveaux'])->name('structure.niveaux');
++     Route::post('/structure/niveaux',            [StructureController::class, 'storeNiveau'])->name('structure.niveaux.store');
++     Route::put('/structure/niveaux/{niveau}',    [StructureController::class, 'updateNiveau'])->name('structure.niveaux.update');
++     Route::delete('/structure/niveaux/{niveau}', [StructureController::class, 'destroyNiveau'])->name('structure.niveaux.destroy');
++ 
++     Route::get('/structure/modules',             [StructureController::class, 'modules'])->name('structure.modules');
++     Route::post('/structure/modules',            [StructureController::class, 'storeModule'])->name('structure.modules.store');
++     Route::put('/structure/modules/{module}',    [StructureController::class, 'updateModule'])->name('structure.modules.update');
++     Route::delete('/structure/modules/{module}', [StructureController::class, 'destroyModule'])->name('structure.modules.destroy');
++ 
++     Route::get('/structure/elements',            [StructureController::class, 'elements'])->name('structure.elements');
++     Route::post('/structure/elements',           [StructureController::class, 'storeElement'])->name('structure.elements.store');
++     Route::put('/structure/elements/{element}',  [StructureController::class, 'updateElement'])->name('structure.elements.update');
++     Route::delete('/structure/elements/{element}',[StructureController::class,'destroyElement'])->name('structure.elements.destroy');
++ 
++     Route::get('/structure/import',              [StructureController::class, 'importForm'])->name('structure.import');
++     Route::post('/structure/import',             [StructureController::class, 'import'])->name('structure.import.post');
++ });
++ 
++ // ──────────────────────────────────────────────
++ // Zone Enseignant (pour la partie 2)
++ // ──────────────────────────────────────────────
++ Route::middleware(['auth', 'role:enseignant', 'log.action'])
++     ->prefix('enseignant')->name('enseignant.')
++     ->group(function () {
++     Route::get('/dashboard', fn() => view('enseignant.dashboard'))->name('dashboard');
++ });
++ 
++ // ──────────────────────────────────────────────
++ // Zone Étudiant (pour la partie 2)
++ // ──────────────────────────────────────────────
++ Route::middleware(['auth', 'role:etudiant', 'log.action'])
++     ->prefix('etudiant')->name('etudiant.')
++     ->group(function () {
++     Route::get('/dashboard', fn() => view('etudiant.dashboard'))->name('dashboard');
+++>>>>>>> origin/imane/setup-partie1
+  });
+ +
+ +// ============================================================
+ +// ETUDIANT
+ +// ============================================================
+ +Route::prefix('etudiant')->name('etudiant.')->group(function () {
+ +    Route::get('/fiche', [FicheAbsenceController::class, 'index'])->name('fiche');
+ +
+ +    Route::get('/justification', [JustificationController::class, 'index'])->name('justification');
+ +    Route::post('/justification/envoyer', [JustificationController::class, 'envoyer'])->name('justification.envoyer');
+ +
+ +    Route::get('/reclamation', [ReclamationController::class, 'index'])->name('reclamation');
+ +    Route::post('/reclamation/envoyer', [ReclamationController::class, 'envoyer'])->name('reclamation.envoyer');
+ +
+ +    Route::get('/demande-permission', [EtudiantDemandeController::class, 'index'])->name('demande');
+ +    Route::post('/demande-permission/envoyer', [EtudiantDemandeController::class, 'envoyer'])->name('demande.envoyer');
+ +
+ +    Route::get('/profil', [ProfilController::class, 'index'])->name('profil');
+ +    Route::post('/profil/modifier', [ProfilController::class, 'modifier'])->name('profil.modifier');
+ +});
+ +
+ +// ============================================================
+ +// ADMIN
+ +// ============================================================
+ +Route::prefix('admin')->name('admin.')->group(function () {
+ +    Route::get('/absences', [AbsenceController::class, 'index'])->name('absences');
+ +    Route::get('/absences/{id}/modifier', [AbsenceController::class, 'modifier'])->name('absences.modifier');
+ +    Route::post('/absences/{id}/update', [AbsenceController::class, 'update'])->name('absences.update');
+ +    Route::post('/absences/{id}/annuler', [AbsenceController::class, 'annuler'])->name('absences.annuler');
+ +    Route::post('/absences/{id}/justifier', [AbsenceController::class, 'justifier'])->name('absences.justifier');
+ +
+ +    Route::get('/justifications', [AdminJustificationController::class, 'index'])->name('justifications');
+ +    Route::post('/justifications/{id}/traiter', [AdminJustificationController::class, 'traiter'])->name('justifications.traiter');
+ +
+ +    Route::get('/reclamations', [AdminReclamationController::class, 'index'])->name('reclamations');
+ +    Route::post('/reclamations/{id}/repondre', [AdminReclamationController::class, 'repondre'])->name('reclamations.repondre');
+ +
+ +    Route::get('/saisie-manuelle', [SaisieManuelleController::class, 'index'])->name('saisie.manuelle');
+ +    Route::post('/saisie-manuelle/verifier', [SaisieManuelleController::class, 'verifier'])->name('saisie.manuelle.verifier');
+ +    Route::post('/saisie-manuelle/valider', [SaisieManuelleController::class, 'valider'])->name('saisie.manuelle.valider');
+ +});
+* Unmerged path database/migrations/2026_05_23_231753_create_enseignants_table.php
+* Unmerged path database/migrations/2026_05_23_231937_create_enseignants_table.php
+* Unmerged path database/migrations/2026_05_23_231938_create_filieres_table.php
+* Unmerged path database/migrations/2026_05_23_231939_create_etudiants_table.php
+* Unmerged path database/migrations/2026_05_23_231940_create_utilisateurs_table.php
+* Unmerged path database/migrations/2026_05_23_231941_create_modules_table.php
+* Unmerged path resources/views/admin/fiches_absences.blade.php
+* Unmerged path resources/views/admin/modifier_absence.blade.php
+* Unmerged path resources/views/admin/repondre_reclamation.blade.php
+* Unmerged path resources/views/admin/traiter_justification.blade.php
+* Unmerged path resources/views/enseignant/annuler_absence.blade.php
+* Unmerged path resources/views/enseignant/demandes_permission.blade.php
+* Unmerged path resources/views/enseignant/fiche_etudiant.blade.php
+* Unmerged path resources/views/enseignant/saisie_absence.blade.php
+* Unmerged path resources/views/etudiant/demande_permission.blade.php
+* Unmerged path resources/views/etudiant/fiche_absence.blade.php
+* Unmerged path resources/views/etudiant/justification.blade.php
+* Unmerged path resources/views/etudiant/profil.blade.php
+* Unmerged path resources/views/etudiant/reclamation.blade.php
